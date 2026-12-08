@@ -1,10 +1,10 @@
 # <repo name>
 
-<One sentence: what this is, which robot/system it is for, and what it is used for (demo, training, customer work)>
+<One sentence: what this is, which robot or system it is for, and what it is used for (demo, training, customer project).>
 
 ![screenshot](docs/screenshot.png)
 
-## Tested with
+## Works with
 
 | | Tested version |
 |---|---|
@@ -16,15 +16,15 @@
 ## Install
 
 ```bash
-# Step by step, ready to copy and run
+# step by step, copy and run
 ./scripts/download_assets.sh   # if large files live in Releases (private repo: see CONTRIBUTING section 4)
 ```
 
 ## Run
 
 ```bash
-# With the real robot
-# Without a robot (fake / sim)
+# with a real robot
+# without a robot (fake / sim)
 ```
 
 Settings (parameters / arguments):
@@ -40,10 +40,10 @@ src/
   ...
 ```
 
-## Troubleshooting
+## Common problems
 
-- **Symptom** — fix
+- **Symptom** - fix
 
-## Maintainer
+## Maintainers
 
-<name> · Vendor documents / manuals: <SharePoint link>
+<name> · Docs and vendor manuals: <SharePoint link>
