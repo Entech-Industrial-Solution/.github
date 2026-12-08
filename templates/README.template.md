@@ -1,49 +1,49 @@
-# <ชื่อ repo>
+# <repo name>
 
-<หนึ่งประโยค: นี่คืออะไร ใช้กับหุ่น/ระบบอะไร ใช้ทำอะไร (เดโม่ อบรม งานลูกค้า)>
+<One sentence: what this is, which robot/system it is for, and what it is used for (demo, training, customer work)>
 
 ![screenshot](docs/screenshot.png)
 
-## ใช้กับอะไร
+## Tested with
 
-| | เวอร์ชันที่ทดสอบแล้ว |
+| | Tested version |
 |---|---|
-| หุ่น / ฮาร์ดแวร์ | เช่น Quanser QCar2, Hiwonder ROSpider |
-| OS | เช่น Ubuntu 22.04 / Windows 11 |
-| ROS 2 | เช่น Humble |
-| Python / Node | เช่น 3.10 |
+| Robot / hardware | e.g. Quanser QCar2, Hiwonder ROSpider |
+| OS | e.g. Ubuntu 22.04 / Windows 11 |
+| ROS 2 | e.g. Humble |
+| Python / Node | e.g. 3.10 |
 
-## ติดตั้ง
-
-```bash
-# ทีละขั้น คัดลอกไปรันได้เลย
-./scripts/download_assets.sh   # ถ้ามีไฟล์ใหญ่ใน Releases (repo private: gh auth login ก่อน)
-```
-
-## รัน
+## Install
 
 ```bash
-# กับหุ่นจริง
-# แบบไม่มีหุ่น (fake / sim)
+# Step by step, ready to copy and run
+./scripts/download_assets.sh   # if large files live in Releases (private repo: see CONTRIBUTING section 4)
 ```
 
-ค่าที่ตั้งได้ (parameter / argument):
+## Run
 
-| ชื่อ | ค่าเริ่มต้น | ความหมาย |
+```bash
+# With the real robot
+# Without a robot (fake / sim)
+```
+
+Settings (parameters / arguments):
+
+| Name | Default | Meaning |
 |---|---|---|
 | `robot_ip` | — | |
 
-## โครงสร้าง
+## Layout
 
 ```
 src/
   ...
 ```
 
-## ปัญหาที่เจอบ่อย
+## Troubleshooting
 
-- **อาการ** — วิธีแก้
+- **Symptom** — fix
 
-## ผู้ดูแล
+## Maintainer
 
-<ชื่อ> · เอกสาร/คู่มือผู้ผลิต: <ลิงก์ SharePoint>
+<name> · Vendor documents / manuals: <SharePoint link>

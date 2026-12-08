@@ -32,7 +32,7 @@ config.local.*
 
 # ---- large / generated ----
 # downloaded by scripts/download_assets.sh (weights, maps -> GitHub Releases)
-assets/
+/assets/
 # recorded robot data
 *.bag
 *.db3
