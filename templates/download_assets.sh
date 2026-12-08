@@ -3,15 +3,16 @@
 #
 # Setup (once per repo):
 #   1. Copy this file to <repo>/scripts/download_assets.sh and set REPO and TAG below.
-#   2. Add the DEST folder (default: assets/) to .gitignore.
+#   2. Add the DEST folder to .gitignore with a leading slash (default: /assets/).
 #   3. Commit assets.sha256 at the repo root, one line per file:  <sha256>  <file name>
 #
 # Run:            ./scripts/download_assets.sh        (Linux, macOS, Git Bash on Windows)
-# Private repo:   run `gh auth login` once on this machine first.
+# Private repo:   on your own dev machine, `gh auth login` once. On a robot or a shared/customer
+#                 machine, don't log in: export a temporary read-only GH_TOKEN for this run.
 #
 # Publish new or changed files:
 #   sha256sum yolo.onnx map.pgm > assets.sha256
-#   gh release create assets-v2 yolo.onnx map.pgm -R "$REPO" --notes "what changed"
+#   gh release create assets-v2 yolo.onnx map.pgm -R "$REPO" --latest=false --notes "what changed"
 #   then set TAG="assets-v2" and commit assets.sha256 + this script in the same PR as the code.
 
 set -euo pipefail
@@ -48,7 +49,11 @@ download() {  # download <file name>
 }
 
 failed=0
-while read -r sum name; do
+# `|| [ -n ... ]` keeps a last line that has no newline.
+while read -r sum name || [ -n "${sum:-}" ]; do
+  sum="${sum%$'\r'}"    # manifest saved with CRLF
+  name="${name%$'\r'}"
+  name="${name#\*}"      # sha256sum binary mode writes "*name"
   [ -z "${sum:-}" ] && continue
   [[ "$sum" == \#* ]] && continue
   file="$DEST/$name"

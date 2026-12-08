@@ -12,8 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: pipx run ruff check --output-format=github .
-      - run: pipx run ruff format --check --diff .
+      # Same version as rev in templates/.pre-commit-config.yaml: bump both together.
+      - run: pipx run ruff==0.17.6 check --output-format=github .
+      - run: pipx run ruff==0.17.6 format --check --diff .
 
   test:
     runs-on: ubuntu-latest

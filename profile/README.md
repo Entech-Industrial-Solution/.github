@@ -16,9 +16,9 @@
 
 ## About Us 
 
-Since 1993, Entech has supplied measurement instruments and engineering solutions to Thai industry across four domains: **industrial operations, energy, workplace safety, and the environment**. Beyond distribution, we run accredited testing and calibration laboratories, provide repair, maintenance and instrument rental, perform temperature mapping, and build laboratory chambers and test systems.
+Since 1993, Entech has supplied measurement instruments and engineering solutions to Thai industry across four domains: **industrial operations, energy, workplace safety, and the environment**. Our work now also includes **robotics**. Beyond distribution, we run accredited testing and calibration laboratories, provide repair, maintenance and instrument rental, perform temperature mapping, and build laboratory chambers and test systems.
 
-This GitHub organization is where our engineering team builds and shares the software side of that work — data acquisition, IoT and telemetry, monitoring dashboards, automation tooling, and the internal systems that keep our labs and field services running.
+This GitHub organization is where our engineering team builds and shares the software side of that work — data acquisition, IoT and telemetry, monitoring dashboards, robot control interfaces, automation tooling, and the internal systems that keep our labs and field services running.
 
  ---
  

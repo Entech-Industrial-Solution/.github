@@ -2,7 +2,7 @@
 # Update hook versions: pre-commit autoupdate
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.6  # same version as the org python.yml workflow
     hooks:
       - id: ruff-check
         args: [--fix]

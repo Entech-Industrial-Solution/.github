@@ -31,6 +31,10 @@
    ```bash
    git log --all --name-only --format= | sort -u                      # ทุกไฟล์ที่เคย commit
    git log --all -p | grep -inE "password|passwd|token|api[_-]?key|secret|PRIVATE KEY"
+   gitleaks git .                                                     # สแกนความลับทั้งประวัติ (ถ้าติดตั้งไว้)
+   git log --all -p | grep -nE "([0-9]{1,3}\.){3}[0-9]{1,3}"           # IP ที่เคย commit
+   # ไฟล์เกิน 50 MB ที่เคย commit
+   git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' | awk '$1=="blob" && $2>50*1024*1024'
    ```
 2. **เจอความลับในประวัติ: หยุด** — เปลี่ยนรหัส/key นั้นก่อนเสมอ ถ้าจะลบออกจากประวัติ (เช่น `git filter-repo`) ต้องทำ**ก่อนย้าย** และคุยกันก่อน เพราะเป็นการเขียนประวัติใหม่
 3. **ย้ายเข้า org** เป็น **private** และตั้งชื่อตามกติกาข้างบน
@@ -46,14 +50,14 @@
 4. **ทำให้ตรงมาตรฐานผ่าน PR** ใน repo ใหม่ตามปกติ — `git rm -r --cached` ของที่ไม่ควรอยู่ใน repo, เพิ่ม `.gitignore` และ `README.md` จาก templates, ย้ายไฟล์ใหญ่ไป Releases (ข้อ 4), ใส่ description
 5. **ทุกคนที่ clone ไว้** อัปเดต remote: `git remote set-url origin https://github.com/ENTECH-Industrial-Solution/<ชื่อ>.git`
 
-ถ้าใช้ AI ช่วยทำ ให้ติดตั้ง Agent Skills ของทีมก่อนเริ่ม skill `entech-contributing` มีขั้นตอนนี้อยู่แล้ว และจะใส่ `AGENTS.md` ให้ด้วย
+ถ้าใช้ AI ช่วยทำ ให้ติดตั้ง Agent Skills ของทีมก่อนเริ่ม (วิธีติดตั้งอยู่ใน README ของ repo [`skills`](https://github.com/ENTECH-Industrial-Solution/skills) ซึ่งเป็น private) skill `entech-contributing` มีขั้นตอนนี้อยู่แล้ว และจะใส่ `AGENTS.md` ให้ด้วย
 
 ## 2. Branch และ Pull Request
 
 - `main` = เวอร์ชันที่รันได้จริง **ห้าม push ตรง** ทุกการเปลี่ยนแปลงเข้าทาง PR
 - org ใช้ GitHub แผน Free ซึ่งตั้ง branch rule ให้ repo private ไม่ได้ ข้อนี้และข้อ approve ด้านล่างจึงเป็น**ข้อตกลงของทีม** GitHub ไม่ได้บล็อกให้
 - ชื่อ branch: `<type>/<คำอธิบายสั้น-kebab-case>` เช่น `feature/sdk-bridge`, `fix/isaac-import-6.1`, `docs/install-ubuntu`
-  - type: `feature` `fix` `docs` `refactor` `chore` `test`
+  - type: `feature` `fix` `docs` `refactor` `chore` `test` (ชื่อ branch ใช้ `feature` แต่ชื่อ PR และ commit ใช้ `feat` ดูข้อ 3)
 - PR ต้องได้ **approve จากอีกคนอย่างน้อย 1 คน** ก่อน merge ห้าม approve/merge PR ของตัวเองโดยไม่มีคนดู [ข้อเสนอ]
 - ผู้รีวิวตอบภายใน **1 วันทำงาน** ถ้าด่วน (เช่น ก่อนเดโม่ลูกค้า) ทักในแชทได้เลย
 - PR เล็กดีกว่า PR ใหญ่: หนึ่ง PR = หนึ่งเรื่อง
@@ -71,6 +75,8 @@ git config --global user.email "อีเมลที่ผูกกับ GitHu
 ```
 
 **ข้อความ commit** [ข้อเสนอ] — รูปแบบ `<type>(<scope>): <สรุปสั้น>` ภาษาอังกฤษ ไม่เกิน ~72 ตัวอักษร บอกว่า *ทำอะไร* ส่วน *ทำไม* ใส่ในบรรทัดถัดไปหรือใน PR
+
+type ที่ CI รับ: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore` `revert` (ไม่รับ `feature`) ส่วน `(<scope>)` จะใส่หรือไม่ก็ได้
 
 ที่**บังคับ**คือชื่อ PR (CI ตรวจ) ส่วน commit ระหว่างทำงานใน branch เขียนแบบไหนก็ได้ เพราะ squash merge แล้วบน `main` จะเหลือแค่ชื่อ PR แต่แนะนำให้ใช้รูปแบบเดียวกัน
 
@@ -96,8 +102,15 @@ docs: install steps for Ubuntu 22.04
 
 **การใช้ Releases**
 - ตั้งชื่อ tag ของไฟล์แยกจากเวอร์ชันโค้ด เช่น `assets-v3` และให้สคริปต์ดาวน์โหลดระบุ tag ตายตัว ห้ามดึง "latest"
+- สร้าง release ของไฟล์ด้วย `--latest=false` เพื่อไม่ให้ขึ้นเป็น Latest แทนเวอร์ชันโค้ด
 - ไฟล์เปลี่ยน = ออก release ใหม่ + อัปเดต `assets.sha256` ใน PR เดียวกับโค้ดที่ใช้ไฟล์นั้น อย่าอัปโหลดทับไฟล์เดิม
-- repo private ต้องล็อกอิน `gh auth login` บนเครื่อง/หุ่นที่จะดาวน์โหลด
+- repo private: เครื่อง dev ของตัวเองใช้ `gh auth login` ได้
+- **หุ่นและเครื่องที่ลูกค้าหรือผู้อบรมใช้ ห้ามล็อกอินบัญชีส่วนตัวทิ้งไว้** ใช้ fine-grained token ที่ให้สิทธิ์ Contents: Read-only เฉพาะ repo นั้น ตั้งวันหมดอายุสั้น ใส่เฉพาะตอนใช้ แล้ว `unset` และ revoke ก่อนส่งมอบ
+  ```bash
+  read -rs GH_TOKEN && export GH_TOKEN   # วาง token (ไม่แสดงบนจอ ไม่เข้า shell history)
+  ./scripts/download_assets.sh           # ต้องมี gh บนเครื่อง
+  unset GH_TOKEN
+  ```
 
 **ความลับ — ห้าม commit เด็ดขาด**
 
@@ -111,9 +124,14 @@ docs: install steps for Ubuntu 22.04
 ## 5. โค้ด
 
 **Python** — ใช้ [ruff](https://docs.astral.sh/ruff/) ทั้ง lint และ format (`ruff check . && ruff format .`) ความยาวบรรทัด 100 กฎอยู่ใน [templates/ruff.toml](templates/ruff.toml) ฟังก์ชันที่ไฟล์อื่นเรียกใช้ให้ใส่ type hints เช่น `def clamp_speed(v: float, max_speed: float) -> float:` (CI ไม่ตรวจข้อนี้) [ข้อเสนอ]
+
+CI และ pre-commit ล็อก ruff เวอร์ชันเดียวกัน ถ้าจะอัปเวอร์ชันให้แก้ทั้ง [python.yml](.github/workflows/python.yml) และ [.pre-commit-config.yaml](templates/.pre-commit-config.yaml) ใน PR เดียว
+
 **TypeScript / JavaScript** — ESLint + Prettier [ข้อเสนอ]
 - repo ที่ใช้ framework (Next.js, Vite) ใช้ config ESLint ที่ framework สร้างให้
-- JS ล้วนที่โหลดด้วย `<script>` (เช่น `robot_web_ui`) ใช้ [templates/eslint.config.mjs](templates/eslint.config.mjs) และ [templates/.prettierrc](templates/.prettierrc)
+- JS ล้วนที่โหลดด้วย `<script>` (เช่น `robot_web_ui`) ใช้ [templates/eslint.config.mjs](templates/eslint.config.mjs), [templates/.prettierrc](templates/.prettierrc) และ [templates/.prettierignore](templates/.prettierignore)
+  - library ที่ copy มาให้ไว้ใน `vendor/` หรือใช้ชื่อ `*.min.js` จะไม่ถูกตรวจ
+  - ฟังก์ชันที่ไฟล์หนึ่งประกาศแล้วอีกไฟล์เรียกใช้ ให้เพิ่มชื่อใน `globals` ของ `eslint.config.mjs`
 - `package.json` มี script ชื่อ `lint`, `format:check` (และ `typecheck` ถ้าเป็น TS) CI จะเรียก script เหล่านี้ ตัวไหนไม่มีจะข้าม
   ```json
   "scripts": { "lint": "eslint .", "format": "prettier --write .", "format:check": "prettier --check ." }
@@ -161,10 +179,12 @@ docs: install steps for Ubuntu 22.04
 ### Error และ logging [ข้อเสนอ]
 
 - **ถ้าการเชื่อมต่อหลุด หรือเกิด exception ใน control loop ต้องสั่งหุ่นหยุด (ความเร็ว 0) ก่อน** แล้วค่อยจบหรือ retry ข้อนี้สำคัญกว่าเรื่อง style ทั้งหมด
+- **ฝั่งหุ่นต้องมี watchdog** ถ้าไม่ได้รับคำสั่งใหม่ภายในเวลาที่กำหนด (เป็น parameter เช่น 0.5 วินาที) ให้หยุดเอง เพราะเมื่อโปรแกรมฝั่งส่งตายหรือ Wi-Fi หลุด คำสั่งหยุดอาจไปไม่ถึง
+- ฝั่งส่งคำสั่งให้สั่งหยุดด้วย โดยจับให้ครอบคลุม Ctrl+C (`except Exception` ไม่จับ `KeyboardInterrupt`) และลองกด Ctrl+C จริงว่าหุ่นหยุด
   ```python
   try:
       self.step()
-  except Exception:
+  except BaseException:  # รวม Ctrl+C
       self.publish_stop()  # หยุดหุ่นก่อนเสมอ
       raise
   ```
@@ -188,5 +208,7 @@ docs: install steps for Ubuntu 22.04
 ## 7. แก้เอกสารนี้
 
 เปิด PR เข้า repo [`.github`](https://github.com/ENTECH-Industrial-Solution/.github) เหมือนโค้ดทั่วไป ทุกคนเสนอแก้ได้
+
+ทุก repo เรียก workflow ใน `.github/workflows/` ที่ `@main` แก้แล้ว merge จะมีผลทั้ง org ทันที จึงต้องมีคนรีวิวก่อนเสมอ repo นี้เป็น public จึงเปิด branch protection ให้ `main` ได้แม้ใช้แผน Free [ข้อเสนอ]
 
 กติกาชุดเดียวกันนี้มีอีกฉบับเป็นภาษาอังกฤษใน Agent Skills ของทีม ซึ่ง AI ใช้อ่าน ถ้าแก้กติกาหรือ template ที่นี่ ให้แก้ skill ที่เกี่ยวข้องด้วย ไม่อย่างนั้น AI จะทำงานตามกติกาเก่า
